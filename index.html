@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Craft | Enhanced Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --accent: #fd79a8;
+            --light: #f7f7f7;
+            --dark: #2d3436;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+            --pet: #ff9f43;
+            --mystical: #9b59b6;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(45, 52, 54, 0.8);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 0.5rem 0.8rem;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            flex: 1;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        .crafting-board {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .board-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .board-title h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .elements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .element {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: grab;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            user-select: none;
+        }
+
+        .element:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .element i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .element span {
+            display: block;
+            font-weight: 500;
+        }
+
+        .pet-element {
+            background: linear-gradient(135deg, var(--pet), #ffbe76);
+            position: relative;
+        }
+
+        .mystical-element {
+            background: linear-gradient(135deg, var(--mystical), #8e44ad);
+            position: relative;
+        }
+
+        .element-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .mystical-badge {
+            background-color: var(--mystical);
+        }
+
+        .crafting-area {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            gap: 1.5rem;
+        }
+
+        .slot {
+            width: 150px;
+            height: 150px;
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .slot:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .slot span {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .combine-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            align-self: center;
+            transition: transform 0.3s, background-color 0.3s;
+        }
+
+        .combine-btn:hover {
+            transform: scale(1.1);
+            background-color: #ff5c9d;
+        }
+
+        .result {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .result-element {
+            background: linear-gradient(135deg, var(--success), #00cec9);
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: inline-block;
+            margin-top: 1rem;
+            min-width: 200px;
+        }
+
+        .result-element i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-element span {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .new-element-notice {
+            background: linear-gradient(135deg, var(--warning), #f39c12);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h3 i {
+            color: var(--accent);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 0.8rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .discoveries-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .discovery-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .discovery-item:last-child {
+            border-bottom: none;
+        }
+
+        .discovery-item i {
+            font-size: 1.5rem;
+        }
+
+        .pet-item {
+            color: var(--pet);
+        }
+
+        .mystical-item {
+            color: var(--mystical);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.8rem 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: #5b4bd4;
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background-color: #ff5c9d;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #00a885;
+        }
+
+        .btn-pet {
+            background-color: var(--pet);
+        }
+
+        .btn-pet:hover {
+            background-color: #ff8c1a;
+        }
+
+        .btn-mystical {
+            background-color: var(--mystical);
+        }
+
+        .btn-mystical:hover {
+            background-color: #8e44ad;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--accent);
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .pet-collection, .recipe-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .pet-card, .recipe-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .pet-card:hover, .recipe-card:hover {
+            transform: scale(1.05);
+        }
+
+        .pet-card i, .recipe-card i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pet-card span, .recipe-card span {
+            display: block;
+            font-weight: 500;
+        }
+
+        .pet-card.locked, .recipe-card.locked {
+            opacity: 0.5;
+        }
+
+        .recipe-card {
+            cursor: pointer;
+        }
+
+        .recipe-ingredients {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .quick-craft-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .quick-craft-option {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .quick-craft-option:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        footer {
+            background-color: rgba(45, 52, 54, 0.8);
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--light);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 1024px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .crafting-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .combine-btn {
+                transform: rotate(90deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .footer-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 0.8rem;
+            }
+            
+            .pet-collection, .recipe-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quick-craft-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-infinity"></i>
+            <h1>Infinite Craft</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#" id="recipes-btn"><i class="fas fa-book"></i> Recipes</a></li>
+                <li><a href="#" id="pets-btn"><i class="fas fa-paw"></i> Pets</a></li>
+                <li><a href="#" id="quick-craft-btn"><i class="fas fa-bolt"></i> Quick Craft</a></li>
+                <li><a href="#" id="settings-btn"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="game-area">
+            <div class="crafting-board">
+                <div class="board-title">
+                    <h2>Crafting Board</h2>
+                    <button class="btn btn-accent" id="new-game-btn">
+                        <i class="fas fa-plus"></i> New Game
+                    </button>
+                </div>
+                
+                <div class="elements-grid" id="elements-grid">
+                    <!-- Elements will be dynamically added here -->
+                </div>
+                
+                <div class="crafting-area">
+                    <div class="slot" id="slot1">
+                        <i class="fas fa-question"></i>
+                        <span>Drag element here</span>
+                    </div>
+                    <button class="combine-btn" id="combine-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <div class="slot" id="slot2">
+                        <i class="fas fa-question"></i>
+                        <span>Drag element here</span>
+                    </div>
+                </div>
+                
+                <div class="result">
+                    <h3>Result:</h3>
+                    <div class="result-element" id="result-element">
+                        <i class="fas fa-question"></i>
+                        <span>Combine elements to discover new ones!</span>
+                    </div>
+                    <div class="new-element-notice" id="new-element-notice" style="display: none;">
+                        <i class="fas fa-star"></i> New element discovered and added to your collection!
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Game Stats</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="elements-count">8</div>
+                            <div class="stat-label">Elements</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="combinations-count">0</div>
+                            <div class="stat-label">Combinations</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="pets-count">2</div>
+                            <div class="stat-label">Pets</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="mystical-count">0</div>
+                            <div class="stat-label">Mystical</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-star"></i> Recent Discoveries</h3>
+                    <div class="discoveries-list" id="discoveries-list">
+                        <!-- Discoveries will be dynamically added here -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3><i class="fas fa-tools"></i> Actions</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                        <button class="btn btn-success" id="save-btn">
+                            <i class="fas fa-save"></i> Save Game
+                        </button>
+                        <button class="btn" id="load-btn">
+                            <i class="fas fa-folder-open"></i> Load Game
+                        </button>
+                        <button class="btn btn-mystical" id="mystical-btn">
+                            <i class="fas fa-magic"></i> Mystical Crafting
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pets Modal -->
+    <div class="modal" id="pets-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-paw"></i> Your Pets</h2>
+                <button class="close-btn" id="close-pets">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>You start with a Dog and get a Parrot for free as a new user!</p>
+                <div class="pet-collection" id="pet-collection">
+                    <!-- Pet cards will be dynamically added here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="close-pets-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipes Modal -->
+    <div class="modal" id="recipes-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-book"></i> Crafting Recipes</h2>
+                <button class="close-btn" id="close-recipes">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Click on a recipe to auto-fill the crafting slots.</p>
+                <div class="recipe-list" id="recipe-list">
+                    <!-- Recipe cards will be dynamically added here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="close-recipes-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Craft Modal -->
+    <div class="modal" id="quick-craft-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-bolt"></i> Quick Craft</h2>
+                <button class="close-btn" id="close-quick-craft">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Quickly craft common items with one click.</p>
+                <div class="quick-craft-options" id="quick-craft-options">
+                    <!-- Quick craft options will be dynamically added here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="close-quick-craft-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mystical Crafting Modal -->
+    <div class="modal" id="mystical-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-magic"></i> Mystical Crafting</h2>
+                <button class="close-btn" id="close-mystical">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Combine mystical elements to create powerful artifacts.</p>
+                <div class="elements-grid" id="mystical-elements-grid">
+                    <!-- Mystical elements will be dynamically added here -->
+                </div>
+                <div class="crafting-area">
+                    <div class="slot" id="mystical-slot1">
+                        <i class="fas fa-question"></i>
+                        <span>Drag element here</span>
+                    </div>
+                    <button class="combine-btn btn-mystical" id="mystical-combine-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <div class="slot" id="mystical-slot2">
+                        <i class="fas fa-question"></i>
+                        <span>Drag element here</span>
+                    </div>
+                </div>
+                <div class="result">
+                    <h3>Result:</h3>
+                    <div class="result-element" id="mystical-result-element">
+                        <i class="fas fa-question"></i>
+                        <span>Combine mystical elements!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="close-mystical-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Game Settings</h2>
+                <button class="close-btn" id="close-settings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 0.8rem;">Sound</h3>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span>Off</span>
+                        <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px;">
+                            <div style="width: 70%; height: 100%; background: var(--accent); border-radius: 4px;"></div>
+                        </div>
+                        <span>On</span>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 0.8rem;">Difficulty</h3>
+                    <div style="display: flex; gap: 0.8rem;">
+                        <button class="btn" style="flex: 1;">Easy</button>
+                        <button class="btn btn-accent" style="flex: 1;">Normal</button>
+                        <button class="btn" style="flex: 1;">Hard</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 style="margin-bottom: 0.8rem;">Theme</h3>
+                    <div style="display: flex; gap: 0.8rem;">
+                        <div style="width: 40px; height: 40px; border-radius: 6px; background: linear-gradient(135deg, #6c5ce7, #a29bfe); cursor: pointer; border: 2px solid white;"></div>
+                        <div style="width: 40px; height: 40px; border-radius: 6px; background: linear-gradient(135deg, #e17055, #fdcb6e); cursor: pointer;"></div>
+                        <div style="width: 40px; height: 40px; border-radius: 6px; background: linear-gradient(135deg, #00b894, #00cec9); cursor: pointer;"></div>
+                        <div style="width: 40px; height: 40px; border-radius: 6px; background: linear-gradient(135deg, #a29bfe, #fd79a8); cursor: pointer;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancel-settings">Cancel</button>
+                <button class="btn btn-success" id="save-settings">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="copyright">
+                &copy; 2023 Infinite Craft Enhanced. All rights reserved.
+            </div>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Game Data
+        const elementsData = [
+            { id: 'water', name: 'Water', icon: 'fas fa-tint', type: 'basic' },
+            { id: 'fire', name: 'Fire', icon: 'fas fa-fire', type: 'basic' },
+            { id: 'earth', name: 'Earth', icon: 'fas fa-mountain', type: 'basic' },
+            { id: 'wind', name: 'Wind', icon: 'fas fa-wind', type: 'basic' },
+            { id: 'dog', name: 'Dog', icon: 'fas fa-dog', type: 'pet' },
+            { id: 'parrot', name: 'Parrot', icon: 'fas fa-kiwi-bird', type: 'pet' },
+            { id: 'energy', name: 'Energy', icon: 'fas fa-bolt', type: 'basic' },
+            { id: 'life', name: 'Life', icon: 'fas fa-leaf', type: 'basic' }
+        ];
+
+        const recipesData = [
+            { element1: 'water', element2: 'fire', result: 'steam', resultName: 'Steam', resultIcon: 'fas fa-cloud' },
+            { element1: 'water', element2: 'earth', result: 'mud', resultName: 'Mud', resultIcon: 'fas fa-square' },
+            { element1: 'fire', element2: 'earth', result: 'lava', resultName: 'Lava', resultIcon: 'fas fa-volcano' },
+            { element1: 'wind', element2: 'water', result: 'storm', resultName: 'Storm', resultIcon: 'fas fa-cloud-rain' },
+            { element1: 'life', element2: 'earth', result: 'plant', resultName: 'Plant', resultIcon: 'fas fa-seedling' },
+            { element1: 'plant', element2: 'water', result: 'tree', resultName: 'Tree', resultIcon: 'fas fa-tree' },
+            { element1: 'tree', element2: 'fire', result: 'charcoal', resultName: 'Charcoal', resultIcon: 'fas fa-square' },
+            { element1: 'tree', element2: 'wind', result: 'leaf', resultName: 'Leaf', resultIcon: 'fas fa-leaf' }
+        ];
+
+        const mysticalElementsData = [
+            { id: 'crystal', name: 'Crystal', icon: 'fas fa-gem', type: 'mystical' },
+            { id: 'magic', name: 'Magic', icon: 'fas fa-hat-wizard', type: 'mystical' },
+            { id: 'spirit', name: 'Spirit', icon: 'fas fa-ghost', type: 'mystical' },
+            { id: 'time', name: 'Time', icon: 'fas fa-hourglass-half', type: 'mystical' }
+        ];
+
+        const mysticalRecipesData = [
+            { element1: 'crystal', element2: 'magic', result: 'wand', resultName: 'Magic Wand', resultIcon: 'fas fa-magic' },
+            { element1: 'spirit', element2: 'time', result: 'phantom', resultName: 'Phantom', resultIcon: 'fas fa-ghost' },
+            { element1: 'crystal', element2: 'spirit', result: 'soulstone', resultName: 'Soulstone', resultIcon: 'fas fa-gem' }
+        ];
+
+        const quickCraftData = [
+            { name: 'Create Water', element: 'water', icon: 'fas fa-tint' },
+            { name: 'Create Fire', element: 'fire', icon: 'fas fa-fire' },
+            { name: 'Create Plant', elements: ['life', 'earth'], icon: 'fas fa-seedling' },
+            { name: 'Create Storm', elements: ['wind', 'water'], icon: 'fas fa-cloud-rain' }
+        ];
+
+        // Game State
+        let gameState = {
+            elements: [...elementsData],
+            discoveries: [],
+            combinations: 0,
+            pets: ['dog', 'parrot'],
+            mystical: []
+        };
+
+        // DOM Elements
+        const elementsGrid = document.getElementById('elements-grid');
+        const discoveriesList = document.getElementById('discoveries-list');
+        const slot1 = document.getElementById('slot1');
+        const slot2 = document.getElementById('slot2');
+        const combineBtn = document.getElementById('combine-btn');
+        const resultElement = document.getElementById('result-element');
+        const newElementNotice = document.getElementById('new-element-notice');
+        const elementsCount = document.getElementById('elements-count');
+        const combinationsCount = document.getElementById('combinations-count');
+        const petsCount = document.getElementById('pets-count');
+        const mysticalCount = document.getElementById('mystical-count');
+
+        // Modal Elements
+        const petsModal = document.getElementById('pets-modal');
+        const recipesModal = document.getElementById('recipes-modal');
+        const quickCraftModal = document.getElementById('quick-craft-modal');
+        const mysticalModal = document.getElementById('mystical-modal');
+        const settingsModal = document.getElementById('settings-modal');
+
+        // Initialize the game
+        function initGame() {
+            renderElements();
+            updateStats();
+            
+            // Set up event listeners for modals
+            setupModalListeners();
+            
+            // Set up crafting functionality
+            setupCrafting();
+        }
+
+        // Render elements in the crafting grid
+        function renderElements() {
+            elementsGrid.innerHTML = '';
+            gameState.elements.forEach(element => {
+                const elementDiv = document.createElement('div');
+                elementDiv.className = `element ${element.type}-element`;
+                elementDiv.setAttribute('data-element', element.id);
+                elementDiv.setAttribute('draggable', 'true');
+                
+                elementDiv.innerHTML = `
+                    <i class="${element.icon}"></i>
+                    <span>${element.name}</span>
+                    ${element.type !== 'basic' ? `<div class="element-badge ${element.type}-badge">${element.type === 'pet' ? 'Pet' : 'Mystic'}</div>` : ''}
+                `;
+                
+                elementsGrid.appendChild(elementDiv);
+            });
+        }
+
+        // Update game statistics
+        function updateStats() {
+            elementsCount.textContent = gameState.elements.length;
+            combinationsCount.textContent = gameState.combinations;
+            petsCount.textContent = gameState.pets.length;
+            mysticalCount.textContent = gameState.mystical.length;
+        }
+
+        // Set up modal functionality
+        function setupModalListeners() {
+            // Pets modal
+            document.getElementById('pets-btn').addEventListener('click', () => {
+                showPetsModal();
+                petsModal.style.display = 'flex';
+            });
+            
+            document.getElementById('close-pets').addEventListener('click', () => {
+                petsModal.style.display = 'none';
+            });
+            
+            document.getElementById('close-pets-btn').addEventListener('click', () => {
+                petsModal.style.display = 'none';
+            });
+            
+            // Recipes modal
+            document.getElementById('recipes-btn').addEventListener('click', () => {
+                showRecipesModal();
+                recipesModal.style.display = 'flex';
+            });
+            
+            document.getElementById('close-recipes').addEventListener('click', () => {
+                recipesModal.style.display = 'none';
+            });
+            
+            document.getElementById('close-recipes-btn').addEventListener('click', () => {
+                recipesModal.style.display = 'none';
+            });
+            
+            // Quick Craft modal
+            document.getElementById('quick-craft-btn').addEventListener('click', () => {
+                showQuickCraftModal();
+                quickCraftModal.style.display = 'flex';
+            });
+            
+            document.getElementById('close-quick-craft').addEventListener('click', () => {
+                quickCraftModal.style.display = 'none';
+            });
+            
+            document.getElementById('close-quick-craft-btn').addEventListener('click', () => {
+                quickCraftModal.style.display = 'none';
+            });
+            
+            // Mystical modal
+            document.getElementById('mystical-btn').addEventListener('click', () => {
+                showMysticalModal();
+                mysticalModal.style.display = 'flex';
+            });
+            
+            document.getElementById('close-mystical').addEventListener('click', () => {
+                mysticalModal.style.display = 'none';
+            });
+            
+            document.getElementById('close-mystical-btn').addEventListener('click', () => {
+                mysticalModal.style.display = 'none';
+            });
+            
+            // Settings modal
+            document.getElementById('settings-btn').addEventListener('click', () => {
+                settingsModal.style.display = 'flex';
+            });
+            
+            document.getElementById('close-settings').addEventListener('click', () => {
+                settingsModal.style.display = 'none';
+            });
+            
+            document.getElementById('cancel-settings').addEventListener('click', () => {
+                settingsModal.style.display = 'none';
+            });
+            
+            document.getElementById('save-settings').addEventListener('click', () => {
+                settingsModal.style.display = 'none';
+                alert('Settings saved successfully!');
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === petsModal) petsModal.style.display = 'none';
+                if (e.target === recipesModal) recipesModal.style.display = 'none';
+                if (e.target === quickCraftModal) quickCraftModal.style.display = 'none';
+                if (e.target === mysticalModal) mysticalModal.style.display = 'none';
+                if (e.target === settingsModal) settingsModal.style.display = 'none';
+            });
+        }
+
+        // Set up crafting functionality
+        function setupCrafting() {
+            let selectedElement1 = null;
+            let selectedElement2 = null;
+            
+            // Element selection
+            elementsGrid.addEventListener('click', (e) => {
+                const element = e.target.closest('.element');
+                if (element) {
+                    const elementId = element.getAttribute('data-element');
+                    const elementData = gameState.elements.find(el => el.id === elementId);
+                    
+                    if (!selectedElement1) {
+                        selectedElement1 = elementData;
+                        slot1.innerHTML = `<i class="${elementData.icon}"></i><span>${elementData.name}</span>`;
+                        slot1.style.background = "linear-gradient(135deg, var(--primary), var(--secondary))";
+                    } else if (!selectedElement2) {
+                        selectedElement2 = elementData;
+                        slot2.innerHTML = `<i class="${elementData.icon}"></i><span>${elementData.name}</span>`;
+                        slot2.style.background = "linear-gradient(135deg, var(--primary), var(--secondary))";
+                    }
+                }
+            });
+            
+            // Combine elements
+            combineBtn.addEventListener('click', () => {
+                if (selectedElement1 && selectedElement2) {
+                    const result = findCombination(selectedElement1.id, selectedElement2.id);
+                    
+                    if (result) {
+                        // Check if this is a new discovery
+                        const isNewDiscovery = !gameState.elements.some(el => el.id === result.result);
+                        
+                        // Update result display
+                        resultElement.innerHTML = `<i class="${result.resultIcon}"></i><span>${result.resultName}</span>`;
+                        
+                        // Add to discoveries
+                        const discovery = {
+                            element1: selectedElement1.name,
+                            element2: selectedElement2.name,
+                            result: result.resultName,
+                            resultIcon: result.resultIcon
+                        };
+                        
+                        gameState.discoveries.unshift(discovery);
+                        updateDiscoveries();
+                        
+                        // If it's a new element, add it to the collection
+                        if (isNewDiscovery) {
+                            const newElement = {
+                                id: result.result,
+                                name: result.resultName,
+                                icon: result.resultIcon,
+                                type: 'basic'
+                            };
+                            
+                            gameState.elements.push(newElement);
+                            renderElements();
+                            newElementNotice.style.display = 'block';
+                            
+                            setTimeout(() => {
+                                newElementNotice.style.display = 'none';
+                            }, 3000);
+                        }
+                        
+                        // Update stats
+                        gameState.combinations++;
+                        updateStats();
+                    } else {
+                        resultElement.innerHTML = `<i class="fas fa-times"></i><span>No combination found!</span>`;
+                    }
+                    
+                    // Reset slots after a delay
+                    setTimeout(() => {
+                        selectedElement1 = null;
+                        selectedElement2 = null;
+                        slot1.innerHTML = '<i class="fas fa-question"></i><span>Drag element here</span>';
+                        slot2.innerHTML = '<i class="fas fa-question"></i><span>Drag element here</span>';
+                        slot1.style.background = "rgba(255, 255, 255, 0.15)";
+                        slot2.style.background = "rgba(255, 255, 255, 0.15)";
+                    }, 2000);
+                } else {
+                    alert('Please select two elements to combine!');
+                }
+            });
+            
+            // New game button
+            document.getElementById('new-game-btn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to start a new game? Your progress will be lost.')) {
+                    // Reset game state but keep pets
+                    gameState = {
+                        elements: [...elementsData],
+                        discoveries: [],
+                        combinations: 0,
+                        pets: ['dog', 'parrot'],
+                        mystical: []
+                    };
+                    
+                    renderElements();
+                    updateDiscoveries();
+                    updateStats();
+                    
+                    selectedElement1 = null;
+                    selectedElement2 = null;
+                    slot1.innerHTML = '<i class="fas fa-question"></i><span>Drag element here</span>';
+                    slot2.innerHTML = '<i class="fas fa-question"></i><span>Drag element here</span>';
+                    slot1.style.background = "rgba(255, 255, 255, 0.15)";
+                    slot2.style.background = "rgba(255, 255, 255, 0.15)";
+                    resultElement.innerHTML = '<i class="fas fa-question"></i><span>Combine elements to discover new ones!</span>';
+                    
+                    alert('New game started!');
+                }
+            });
+            
+            // Save game
+            document.getElementById('save-btn').addEventListener('click', () => {
+                alert('Game saved successfully!');
+            });
+            
+            // Load game
+            document.getElementById('load-btn').addEventListener('click', () => {
+                alert('Game loaded successfully!');
+            });
+        }
+
+        // Find combination between two elements
+        function findCombination(element1, element2) {
+            // Check normal recipes
+            for (const recipe of recipesData) {
+                if ((recipe.element1 === element1 && recipe.element2 === element2) ||
+                    (recipe.element1 === element2 && recipe.element2 === element1)) {
+                    return recipe;
+                }
+            }
+            
+            // Check mystical recipes
+            for (const recipe of mysticalRecipesData) {
+                if ((recipe.element1 === element1 && recipe.element2 === element2) ||
+                    (recipe.element1 === element2 && recipe.element2 === element1)) {
+                    return recipe;
+                }
+            }
+            
+            return null;
+        }
+
+        // Update discoveries list
+        function updateDiscoveries() {
+            discoveriesList.innerHTML = '';
+            
+            gameState.discoveries.slice(0, 5).forEach(discovery => {
+                const discoveryItem = document.createElement('div');
+                discoveryItem.className = 'discovery-item';
+                
+                discoveryItem.innerHTML = `
+                    <i class="${discovery.resultIcon}"></i>
+                    <div>
+                        <div>${discovery.result}</div>
+                        <div class="stat-label">${discovery.element1} + ${discovery.element2}</div>
+                    </div>
+                `;
+                
+                discoveriesList.appendChild(discoveryItem);
+            });
+        }
+
+        // Show pets modal
+        function showPetsModal() {
+            const petCollection = document.getElementById('pet-collection');
+            petCollection.innerHTML = '';
+            
+            // Add pet cards
+            gameState.pets.forEach(petId => {
+                const petData = elementsData.find(el => el.id === petId);
+                if (petData) {
+                    const petCard = document.createElement('div');
+                    petCard.className = 'pet-card';
+                    
+                    petCard.innerHTML = `
+                        <i class="${petData.icon}"></i>
+                        <span>${petData.name}</span>
+                    `;
+                    
+                    petCollection.appendChild(petCard);
+                }
+            });
+            
+            // Add locked pets
+            const lockedPets = [
+                { id: 'cat', name: 'Cat', icon: 'fas fa-cat' },
+                { id: 'dragon', name: 'Dragon', icon: 'fas fa-dragon' },
+                { id: 'unicorn', name: 'Unicorn', icon: 'fas fa-horse-head' }
+            ];
+            
+            lockedPets.forEach(pet => {
+                const petCard = document.createElement('div');
+                petCard.className = 'pet-card locked';
+                
+                petCard.innerHTML = `
+                    <i class="${pet.icon}"></i>
+                    <span>${pet.name}</span>
+                    <div class="stat-label">Locked</div>
+                `;
+                
+                petCollection.appendChild(petCard);
+            });
+        }
+
+        // Show recipes modal
+        function showRecipesModal() {
+            const recipeList = document.getElementById('recipe-list');
+            recipeList.innerHTML = '';
+            
+            recipesData.forEach(recipe => {
+                const element1Data = elementsData.find(el => el.id === recipe.element1);
+                const element2Data = elementsData.find(el => el.id === recipe.element2);
+                
+                if (element1Data && element2Data) {
+                    const recipeCard = document.createElement('div');
+                    recipeCard.className = 'recipe-card';
+                    recipeCard.setAttribute('data-recipe', JSON.stringify(recipe));
+                    
+                    recipeCard.innerHTML = `
+                        <i class="${recipe.resultIcon}"></i>
+                        <span>${recipe.resultName}</span>
+                        <div class="recipe-ingredients">${element1Data.name} + ${element2Data.name}</div>
+                    `;
+                    
+                    recipeCard.addEventListener('click', () => {
+                        // Auto-fill the crafting slots
+                        const element1 = document.querySelector(`[data-element="${recipe.element1}"]`);
+                        const element2 = document.querySelector(`[data-element="${recipe.element2}"]`);
+                        
+                        if (element1 && element2) {
+                            element1.click();
+                            setTimeout(() => {
+                                element2.click();
+                            }, 100);
+                            
+                            recipesModal.style.display = 'none';
+                        } else {
+                            alert('You need to unlock both elements first!');
+                        }
+                    });
+                    
+                    recipeList.appendChild(recipeCard);
+                }
+            });
+        }
+
+        // Show quick craft modal
+        function showQuickCraftModal() {
+            const quickCraftOptions = document.getElementById('quick-craft-options');
+            quickCraftOptions.innerHTML = '';
+            
+            quickCraftData.forEach(option => {
+                const quickCraftOption = document.createElement('div');
+                quickCraftOption.className = 'quick-craft-option';
+                
+                quickCraftOption.innerHTML = `
+                    <i class="${option.icon}"></i>
+                    <span>${option.name}</span>
+                `;
+                
+                quickCraftOption.addEventListener('click', () => {
+                    if (option.element) {
+                        // Create a basic element
+                        if (!gameState.elements.some(el => el.id === option.element)) {
+                            const elementData = elementsData.find(el => el.id === option.element);
+                            if (elementData) {
+                                gameState.elements.push(elementData);
+                                renderElements();
+                                updateStats();
+                                alert(`Created ${elementData.name}!`);
+                            }
+                        } else {
+                            alert(`You already have ${option.name.split(' ')[1]}!`);
+                        }
+                    } else if (option.elements) {
+                        // Try to combine elements
+                        const element1 = option.elements[0];
+                        const element2 = option.elements[1];
+                        
+                        if (gameState.elements.some(el => el.id === element1) && 
+                            gameState.elements.some(el => el.id === element2)) {
+                            
+                            const result = findCombination(element1, element2);
+                            if (result) {
+                                if (!gameState.elements.some(el => el.id === result.result)) {
+                                    const newElement = {
+                                        id: result.result,
+                                        name: result.resultName,
+                                        icon: result.resultIcon,
+                                        type: 'basic'
+                                    };
+                                    
+                                    gameState.elements.push(newElement);
+                                    renderElements();
+                                    updateStats();
+                                    
+                                    // Add to discoveries
+                                    const element1Data = elementsData.find(el => el.id === element1);
+                                    const element2Data = elementsData.find(el => el.id === element2);
+                                    
+                                    const discovery = {
+                                        element1: element1Data.name,
+                                        element2: element2Data.name,
+                                        result: result.resultName,
+                                        resultIcon: result.resultIcon
+                                    };
+                                    
+                                    gameState.discoveries.unshift(discovery);
+                                    updateDiscoveries();
+                                    
+                                    gameState.combinations++;
+                                    updateStats();
+                                    
+                                    alert(`Created ${result.resultName}!`);
+                                } else {
+                                    alert(`You already have ${result.resultName}!`);
+                                }
+                            }
+                        } else {
+                            alert('You need to unlock the required elements first!');
+                        }
+                    }
+                    
+                    quickCraftModal.style.display = 'none';
+                });
+                
+                quickCraftOptions.appendChild(quickCraftOption);
+            });
+        }
+
+        // Show mystical crafting modal
+        function showMysticalModal() {
+            const mysticalElementsGrid = document.getElementById('mystical-elements-grid');
+            mysticalElementsGrid.innerHTML = '';
+            
+            // Add mystical elements
+            mysticalElementsData.forEach(element => {
+                const elementDiv = document.createElement('div');
+                elementDiv.className = `element mystical-element`;
+                elementDiv.setAttribute('data-element', element.id);
+                
+                elementDiv.innerHTML = `
+                    <i class="${element.icon}"></i>
+                    <span>${element.name}</span>
+                    <div class="element-badge mystical-badge">Mystic</div>
+                `;
+                
+                mysticalElementsGrid.appendChild(elementDiv);
+            });
+            
+            // Set up mystical crafting
+            let selectedMystical1 = null;
+            let selectedMystical2 = null;
+            
+            mysticalElementsGrid.addEventListener('click', (e) => {
+                const element = e.target.closest('.element');
+                if (element) {
+                    const elementId = element.getAttribute('data-element');
+                    const elementData = mysticalElementsData.find(el => el.id === elementId);
+                    
+                    if (!selectedMystical1) {
+                        selectedMystical1 = elementData;
+                        document.getElementById('mystical-slot1').innerHTML = `<i class="${elementData.icon}"></i><span>${elementData.name}</span>`;
+                        document.getElementById('mystical-slot1').style.background = "linear-gradient(135deg, var(--mystical), #8e44ad)";
+                    } else if (!selectedMystical2) {
+                        selectedMystical2 = elementData;
+                        document.getElementById('mystical-slot2').innerHTML = `<i class="${elementData.icon}"></i><span>${elementData.name}</span>`;
+                        document.getElementById('mystical-slot2').style.background = "linear-gradient(135deg, var(--mystical), #8e44ad)";
+                    }
+                }
+            });
+            
+            document.getElementById('mystical-combine-btn').addEventListener('click', () => {
+                if (selectedMystical1 && selectedMystical2) {
+                    const result = findCombination(selectedMystical1.id, selectedMystical2.id);
+                    
+                    if (result) {
+                        document.getElementById('mystical-result-element').innerHTML = `<i class="${result.resultIcon}"></i><span>${result.resultName}</span>`;
+                        
+                        // Add to mystical collection if not already there
+                        if (!gameState.mystical.includes(result.result)) {
+                            gameState.mystical.push(result.result);
+                            updateStats();
+                        }
+                    } else {
+                        document.getElementById('mystical-result-element').innerHTML = `<i class="fas fa-times"></i><span>No mystical combination found!</span>`;
+                    }
+                    
+                    // Reset slots after a delay
+                    setTimeout(() => {
+                        selectedMystical1 = null;
+                        selectedMystical2 = null;
+                        document.getElementById('mystical-slot1').innerHTML = '<i class="fas fa-question"></i><span>Drag element here</span>';
+                        document.getElementById('mystical-slot2').innerHTML = '<i class="fas fa-question"></i><span>Drag element here</span>';
+                        document.getElementById('mystical-slot1').style.background = "rgba(255, 255, 255, 0.15)";
+                        document.getElementById('mystical-slot2').style.background = "rgba(255, 255, 255, 0.15)";
+                    }, 2000);
+                } else {
+                    alert('Please select two mystical elements to combine!');
+                }
+            });
+        }
+
+        // Initialize the game when the page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
